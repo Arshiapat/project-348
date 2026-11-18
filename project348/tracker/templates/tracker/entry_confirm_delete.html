@@ -1,0 +1,14 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+  <h1>Delete entry?</h1>
+  <p>
+    {{ entry.entry_date|date:"Y-m-d" }} &mdash; {{ entry.get_symptom_type_display }}
+    ({{ entry.severity }}/10) at {{ entry.location.name }}
+  </p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn" href="{% url 'tracker:entry_list' %}">Cancel</a>
+  </form>
+{% endblock %}

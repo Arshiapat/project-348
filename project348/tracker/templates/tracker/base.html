@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>breathingBuddy</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    nav { margin-bottom: 1.5rem; padding-bottom: .75rem; border-bottom: 1px solid #ddd; }
+    nav a { margin-right: 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #eee; vertical-align: top; }
+    .messages { list-style: none; padding: 0; }
+    .messages li { background: #e8f5e9; padding: .5rem .75rem; border-radius: 4px; margin-bottom: .5rem; }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-weight: 600; margin-bottom: .25rem; }
+    .errorlist { color: #b00020; margin: .25rem 0; padding-left: 1rem; }
+    .btn { display: inline-block; padding: .4rem .8rem; border: 1px solid #888; border-radius: 4px; background: #f6f6f6; cursor: pointer; text-decoration: none; color: inherit; font-size: 1rem; }
+    .danger { border-color: #b00020; color: #b00020; }
+    ul.checkboxes, .field ul { list-style: none; padding: 0; margin: 0; }
+  </style>
+</head>
+<body>
+  <nav>
+    <strong>breathingBuddy</strong>
+    <a href="{% url 'tracker:entry_list' %}">Symptom log</a>
+    <a href="{% url 'tracker:entry_create' %}">Add entry</a>
+  </nav>
+
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</body>
+</html>
