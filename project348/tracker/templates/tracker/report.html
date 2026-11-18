@@ -1,0 +1,71 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+  <h1>Symptom report</h1>
+
+  <form method="get" class="filters">
+    {{ form.non_field_errors }}
+    <div class="filter-grid">
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+    </div>
+    <button class="btn" type="submit">Run report</button>
+    <a class="btn" href="{% url 'tracker:report' %}">Reset</a>
+  </form>
+
+  {% if filters_ok %}
+    <h2>Summary</h2>
+    <table class="summary">
+      <tr><th>Matching entries</th><td>{{ stats.total }}</td></tr>
+      <tr><th>Average severity</th><td>{{ stats.avg_severity|floatformat:1|default:"-" }}</td></tr>
+      <tr><th>Lowest severity</th><td>{{ stats.min_severity|default_if_none:"-" }}</td></tr>
+      <tr><th>Highest severity</th><td>{{ stats.max_severity|default_if_none:"-" }}</td></tr>
+    </table>
+
+    <h2>Triggers in these entries</h2>
+    {% if trigger_counts %}
+      <table>
+        <thead><tr><th>Trigger</th><th>Entries</th><th>Average severity</th></tr></thead>
+        <tbody>
+          {% for row in trigger_counts %}
+            <tr>
+              <td>{{ row.trigger__name }}</td>
+              <td>{{ row.entries }}</td>
+              <td>{{ row.avg_severity|floatformat:1 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No triggers recorded for these entries.</p>
+    {% endif %}
+
+    <h2>Matching entries</h2>
+    {% if entries %}
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Location</th><th>Symptom</th><th>Severity</th><th>Triggers</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+            <tr>
+              <td>{{ entry.entry_date|date:"Y-m-d" }}</td>
+              <td>{{ entry.location.name }}</td>
+              <td>{{ entry.get_symptom_type_display }}</td>
+              <td>{{ entry.severity }}/10</td>
+              <td>{% for trigger in entry.triggers.all %}{{ trigger.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+              <td>{{ entry.notes|truncatechars:50 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No entries match these filters.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}
