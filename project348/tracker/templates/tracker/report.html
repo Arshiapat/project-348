@@ -1,9 +1,16 @@
 {% extends "tracker/base.html" %}
 
-{% block content %}
-  <h1>Symptom report</h1>
+{% block title %}Report - breathingBuddy{% endblock %}
 
-  <form method="get" class="filters">
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Symptom report</h1>
+      <p class="page-sub">Narrow your entries by date, trigger, location, or severity to see how they line up.</p>
+    </div>
+  </div>
+
+  <form method="get" class="card">
     {{ form.non_field_errors }}
     <div class="filter-grid">
       {% for field in form %}
@@ -14,58 +21,83 @@
         </div>
       {% endfor %}
     </div>
-    <button class="btn" type="submit">Run report</button>
-    <a class="btn" href="{% url 'tracker:report' %}">Reset</a>
+    <div class="actions">
+      <button class="btn btn--primary" type="submit">Run report</button>
+      <a class="btn btn--ghost" href="{% url 'tracker:report' %}">Reset filters</a>
+    </div>
   </form>
 
   {% if filters_ok %}
     <h2>Summary</h2>
-    <table class="summary">
-      <tr><th>Matching entries</th><td>{{ stats.total }}</td></tr>
-      <tr><th>Average severity</th><td>{{ stats.avg_severity|floatformat:1|default:"-" }}</td></tr>
-      <tr><th>Lowest severity</th><td>{{ stats.min_severity|default_if_none:"-" }}</td></tr>
-      <tr><th>Highest severity</th><td>{{ stats.max_severity|default_if_none:"-" }}</td></tr>
-    </table>
+    <div class="stats">
+      <div class="stat stat--avg sev-{{ stats.avg_severity|floatformat:'0' }}">
+        <div class="stat__label">Average severity</div>
+        <div class="stat__value">{{ stats.avg_severity|floatformat:1|default:"-" }}</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">Matching entries</div>
+        <div class="stat__value">{{ stats.total }}</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">Lowest severity</div>
+        <div class="stat__value">{{ stats.min_severity|default_if_none:"-" }}</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">Highest severity</div>
+        <div class="stat__value">{{ stats.max_severity|default_if_none:"-" }}</div>
+      </div>
+    </div>
 
     <h2>Triggers in these entries</h2>
     {% if trigger_counts %}
-      <table>
-        <thead><tr><th>Trigger</th><th>Entries</th><th>Average severity</th></tr></thead>
-        <tbody>
-          {% for row in trigger_counts %}
-            <tr>
-              <td>{{ row.trigger__name }}</td>
-              <td>{{ row.entries }}</td>
-              <td>{{ row.avg_severity|floatformat:1 }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Trigger</th><th>Share of matching entries</th><th>Average severity</th></tr>
+          </thead>
+          <tbody>
+            {% for row in trigger_counts %}
+              <tr>
+                <td>{{ row.trigger__name }}</td>
+                <td>
+                  <div class="share">
+                    <div class="bar"><span style="width: {% widthratio row.entries stats.total 100 %}%"></span></div>
+                    <span class="share__count">{{ row.entries }} of {{ stats.total }}</span>
+                  </div>
+                </td>
+                <td><span class="sev sev-{{ row.avg_severity|floatformat:'0' }}">{{ row.avg_severity|floatformat:1 }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     {% else %}
-      <p>No triggers recorded for these entries.</p>
+      <div class="card empty">No triggers were recorded for these entries.</div>
     {% endif %}
 
     <h2>Matching entries</h2>
     {% if entries %}
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Location</th><th>Symptom</th><th>Severity</th><th>Triggers</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-          {% for entry in entries %}
-            <tr>
-              <td>{{ entry.entry_date|date:"Y-m-d" }}</td>
-              <td>{{ entry.location.name }}</td>
-              <td>{{ entry.get_symptom_type_display }}</td>
-              <td>{{ entry.severity }}/10</td>
-              <td>{% for trigger in entry.triggers.all %}{{ trigger.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
-              <td>{{ entry.notes|truncatechars:50 }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Date</th><th>Location</th><th>Symptom</th><th>Severity</th><th>Triggers</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            {% for entry in entries %}
+              <tr>
+                <td class="num nowrap">{{ entry.entry_date|date:"M j, Y" }}</td>
+                <td class="nowrap">{{ entry.location.name }}</td>
+                <td>{{ entry.get_symptom_type_display }}</td>
+                <td><span class="sev sev-{{ entry.severity }}">{{ entry.severity }}/10</span></td>
+                <td>{% for trigger in entry.triggers.all %}<span class="chip">{{ trigger.name }}</span>{% empty %}<span class="muted">None</span>{% endfor %}</td>
+                <td class="muted">{{ entry.notes|truncatechars:50 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     {% else %}
-      <p>No entries match these filters.</p>
+      <div class="card empty">No entries match these filters. Widen the date range or clear a filter.</div>
     {% endif %}
   {% endif %}
 {% endblock %}

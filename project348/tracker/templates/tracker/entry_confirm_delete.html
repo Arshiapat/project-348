@@ -1,14 +1,23 @@
 {% extends "tracker/base.html" %}
 
+{% block title %}Delete entry - breathingBuddy{% endblock %}
+
 {% block content %}
-  <h1>Delete entry?</h1>
-  <p>
-    {{ entry.entry_date|date:"Y-m-d" }} &mdash; {{ entry.get_symptom_type_display }}
-    ({{ entry.severity }}/10) at {{ entry.location.name }}
-  </p>
-  <form method="post">
-    {% csrf_token %}
-    <button class="btn danger" type="submit">Yes, delete</button>
-    <a class="btn" href="{% url 'tracker:entry_list' %}">Cancel</a>
-  </form>
+  <div class="page-head">
+    <h1>Delete this entry?</h1>
+  </div>
+
+  <div class="card card--narrow">
+    <p>
+      {{ entry.entry_date|date:"M j, Y" }}, {{ entry.get_symptom_type_display|lower }} at {{ entry.location.name }}
+      <span class="sev sev-{{ entry.severity }}">{{ entry.severity }}/10</span>
+    </p>
+    <p class="muted">This also removes the triggers recorded for it. You can't undo this.</p>
+
+    <form method="post" class="actions">
+      {% csrf_token %}
+      <button class="btn btn--danger" type="submit">Delete entry</button>
+      <a class="btn btn--ghost" href="{% url 'tracker:entry_list' %}">Keep entry</a>
+    </form>
+  </div>
 {% endblock %}

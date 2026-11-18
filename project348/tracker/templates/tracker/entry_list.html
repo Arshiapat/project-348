@@ -1,34 +1,54 @@
 {% extends "tracker/base.html" %}
 
+{% block title %}Symptom log - breathingBuddy{% endblock %}
+
 {% block content %}
-  <h1>Symptom log</h1>
-  <p><a class="btn" href="{% url 'tracker:entry_create' %}">+ Add entry</a></p>
+  <div class="page-head">
+    <div>
+      <h1>Symptom log</h1>
+      <p class="page-sub">{{ entries|length }} entr{{ entries|length|pluralize:"y,ies" }} logged, newest first.</p>
+    </div>
+    <a class="btn btn--primary" href="{% url 'tracker:entry_create' %}">Add entry</a>
+  </div>
 
   {% if entries %}
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th><th>Location</th><th>Symptom</th><th>Severity</th><th>Triggers</th><th>Notes</th><th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for entry in entries %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
           <tr>
-            <td>{{ entry.entry_date|date:"Y-m-d" }}</td>
-            <td>{{ entry.location.name }}</td>
-            <td>{{ entry.get_symptom_type_display }}</td>
-            <td>{{ entry.severity }}/10</td>
-            <td>{% for trigger in entry.triggers.all %}{{ trigger.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
-            <td>{{ entry.notes|truncatechars:50 }}</td>
-            <td>
-              <a href="{% url 'tracker:entry_edit' entry.pk %}">Edit</a> |
-              <a href="{% url 'tracker:entry_delete' entry.pk %}">Delete</a>
-            </td>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Symptom</th>
+            <th>Severity</th>
+            <th>Triggers</th>
+            <th>Notes</th>
+            <th><span class="sr-only">Actions</span></th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+            <tr>
+              <td class="num nowrap">{{ entry.entry_date|date:"M j, Y" }}</td>
+              <td class="nowrap">{{ entry.location.name }}</td>
+              <td>{{ entry.get_symptom_type_display }}</td>
+              <td><span class="sev sev-{{ entry.severity }}">{{ entry.severity }}/10</span></td>
+              <td>{% for trigger in entry.triggers.all %}<span class="chip">{{ trigger.name }}</span>{% empty %}<span class="muted">None</span>{% endfor %}</td>
+              <td class="muted">{{ entry.notes|truncatechars:50 }}</td>
+              <td>
+                <div class="row-actions">
+                  <a class="link" href="{% url 'tracker:entry_edit' entry.pk %}">Edit</a>
+                  <a class="link link--danger" href="{% url 'tracker:entry_delete' entry.pk %}">Delete</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% else %}
-    <p>No entries yet.</p>
+    <div class="card empty">
+      <p>No entries yet. Add your first one to start your log.</p>
+      <a class="btn btn--primary" href="{% url 'tracker:entry_create' %}">Add entry</a>
+    </div>
   {% endif %}
 {% endblock %}
