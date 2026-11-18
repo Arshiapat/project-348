@@ -62,7 +62,7 @@ def entry_edit(request, pk):
                 # set() compares with the current rows, inserting the new
                 # pairs and deleting the unticked ones.
                 entry.triggers.set(form.cleaned_data["triggers"])
-            messages.success(request, "Entry updated.")
+            messages.success(request, "Changes saved.")
             return redirect("tracker:entry_list")
     else:
         form = SymptomEntryForm(instance=entry)
