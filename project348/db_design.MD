@@ -28,6 +28,7 @@ CREATE TABLE tracker_symptomentrytrigger(
    UNIQUE (entry_id, trigger_id)
 );
 
+-- Not in use
 CREATE TABLE tracker_inhaleruse(
    id integer PRIMARY KEY,
    user_id integer,  -- foreign key to auth_user.id
