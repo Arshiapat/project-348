@@ -66,6 +66,11 @@ class SymptomEntry(models.Model):
 
     class Meta:
         ordering = ["-entry_date", "-id"]
+        # Speeds up the entry list and the report's date range: both filter by
+        # user and entry_date and sort by entry_date.
+        indexes = [
+            models.Index(fields=["user", "entry_date"], name="entry_user_date_idx"),
+        ]
 
     def __str__(self):
         return f"{self.entry_date} {self.get_symptom_type_display()} ({self.severity}/10)"
