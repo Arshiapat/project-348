@@ -30,6 +30,11 @@ class Trigger(models.Model):
 
     class Meta:
         ordering = ["category", "name"]
+        # Supports the query that fills the Triggers buttons and the report's
+        # Trigger drop-down: all triggers sorted by category, then name.
+        indexes = [
+            models.Index(fields=["category", "name"], name="trigger_order_idx"),
+        ]
 
     def __str__(self):
         return self.name
@@ -69,7 +74,7 @@ class SymptomEntry(models.Model):
         # Speeds up the entry list and the report's date range: both filter by
         # user and entry_date and sort by entry_date.
         indexes = [
-            models.Index(fields=["user", "entry_date"], name="entry_user_date_idx"),
+            models.Index(fields=["user", "entry_date"], name="date_range_idx"),
         ]
 
     def __str__(self):
